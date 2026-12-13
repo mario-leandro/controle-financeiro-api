@@ -27,9 +27,9 @@ class AuthService {
             );
         }
 
-        if (strlen($password) < 8) {
+        if (strlen($password) < 6) {
             throw new InvalidArgumentException(
-                "A senha deve possuir pelo menos 8 caracteres."
+                "A senha deve possuir pelo menos 6 caracteres."
             );
         }
 

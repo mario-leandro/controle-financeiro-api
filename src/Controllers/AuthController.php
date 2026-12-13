@@ -29,7 +29,10 @@ class AuthController
             empty($data['password'])
         ) {
             $this->helper->Response(
-                false, 'Campos obrigatórios', null, 422
+                false,
+                'Campos obrigatórios',
+                null,
+                422
             );
             return;
         }
@@ -41,7 +44,10 @@ class AuthController
         );
 
         $this->helper->Response(
-            true, 'Usuário criado com sucesso', null, 201
+            true,
+            'Usuário criado com sucesso',
+            null,
+            201
         );
     }
 
@@ -49,11 +55,25 @@ class AuthController
     {
         $data = $this->helper->Request();
 
-        $user = $this->authService->findByEmail($data['email'] ?? '');
+        $user = $this->authService->findByEmail($data['email']);
 
-        if (!$user || !password_verify($data['password'] ?? '', $user['password'])) {
+        if (empty($user['email'])) {
             $this->helper->Response(
-                false, 'Email ou senha inválidos', null, 401
+                false,
+                'Email não cadastrado',
+                null,
+                404
+            );
+
+            return;
+        }
+
+        if (!password_verify($data['password'], $user['password'])) {
+            $this->helper->Response(
+                false,
+                'Senha incorreta',
+                null,
+                404
             );
 
             return;
@@ -68,15 +88,18 @@ class AuthController
         $token = JWT::encode($payload, $_ENV['CHAVE_JWT'], 'HS256');
 
         setcookie('access_token', $token, [
-            'expires' => time() + (60 * 15),
+            'expires' => time() + (60 * 15), // 15 minutos
             'path' => '/',
             'secure' => true,
             'httponly' => true,
             'samesite' => 'Lax'
         ]);
-
+        
         $this->helper->Response(
-            true, 'Login efetuado com sucesso', null, 200
+            true,
+            'Login efetuado com sucesso',
+            null,
+            200
         );
     }
 
@@ -85,11 +108,32 @@ class AuthController
         $payload = $this->authMiddleware->Authenticate();
 
         $this->helper->Response(
-            true, 'Dados do usuário', [
-                'id' => $payload['sub'], 
-                'email' => $payload['email'], 
+            true,
+            'Dados do usuário',
+            [
+                'id' => $payload['sub'],
+                'email' => $payload['email'],
                 'exp' => $payload['exp']
-            ], 200
+            ],
+            200
+        );
+    }
+
+    public function logout(): void 
+    {
+        setcookie('access_token', '', [
+            'expires' => time() - 3600, // Expira imediatamente
+            'path' => '/',
+            'secure' => true,
+            'httponly' => true,
+            'samesite' => 'Lax'
+        ]);
+
+        $this->helper->Response(
+            true,
+            'Logout efetuado com sucesso',
+            null,
+            200
         );
     }
 }
