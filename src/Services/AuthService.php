@@ -55,4 +55,20 @@ class AuthService {
     public function findByEmail(string $email): ?array {
         return $this->AuthRepository->findByEmail($email);
     }
+
+    public function findById(int $id): ?array {
+        return $this->AuthRepository->findById($id) ?: null;
+    }
+
+    public function updateName(int $id, string $name): ?array {
+        if (trim($name) === '') {
+            throw new InvalidArgumentException("O nome é obrigatório.");
+        }
+
+        if (!$this->AuthRepository->updateById($id, ['name' => trim($name)])) {
+            return null;
+        }
+
+        return $this->findById($id);
+    }
 }

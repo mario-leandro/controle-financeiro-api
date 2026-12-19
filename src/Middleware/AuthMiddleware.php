@@ -15,13 +15,10 @@ class AuthMiddleware
     public function Authenticate()
     {
         $headers = getallheaders();
-        $authHeader = $headers['Authorization'] ?? '';
-
-        if (!str_starts_with($authHeader, 'Bearer ')) {
-            $this->helper->Response(false, 'Token não informado', null, 401);
-        }
-
-        $token = str_replace('Bearer ', '', $authHeader);
+        $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
+        $token = str_starts_with($authHeader, 'Bearer ')
+            ? substr($authHeader, 7)
+            : ($_COOKIE['access_token'] ?? '');
 
         if (!$token) {
             $this->helper->Response(false, 'Não autorizado', null, 401);
@@ -42,8 +39,10 @@ class AuthMiddleware
     public function GetUserId(): ?int
     {
         $headers = getallheaders();
-        $authHeader = $headers['Authorization'] ?? '';
-        $token = str_replace('Bearer ', '', $authHeader);
+        $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
+        $token = str_starts_with($authHeader, 'Bearer ')
+            ? substr($authHeader, 7)
+            : ($_COOKIE['access_token'] ?? '');
 
         if (!$token) {
             return null;

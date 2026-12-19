@@ -26,7 +26,7 @@ class BankConnectionController
             $this->helper->Response(
                 true,
                 'Connect Token gerado com sucesso',
-                null,
+                ['accessToken' => $token],
                 200
             );
         } catch (\Exception $e) {
