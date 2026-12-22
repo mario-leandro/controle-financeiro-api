@@ -9,19 +9,59 @@ class Helper
         return json_decode(file_get_contents('php://input'), true) ?? [];
     }
 
-    public function Response(bool $success, string $message, ?array $data = null, int $statusCode = 200): void
+    public function Response(bool $success, ?string $message = null, $data = null, int $statusCode = 200): Array
     {
         http_response_code($statusCode);
         $response = [
             "success" => $success,
-            "message" => $message,
         ];
+
+        if ($message !== null) {
+            $response["message"] = $message;
+        }
 
         if ($data !== null) {
             $response["data"] = $data;
         }
 
-        echo json_encode($response);
-        exit;
+        return $response;
+    }
+
+    public function SendRequest($url, $method = 'GET', $headers = [], $body = null): Array
+    {
+        $curl = curl_init();
+        curl_setopt_array($curl, [
+            CURLOPT_URL => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CUSTOMREQUEST => $method,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => 30
+        ]);
+
+        if (!empty($headers)) {
+            curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
+        }
+
+        if ($body !== null) {
+            curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($body));
+        }
+
+        $response = curl_exec($curl);
+        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        $error = curl_error($curl);
+        
+        if ($response === false) {
+            throw new \RuntimeException(
+                'Erro na comunicação com a URL: ' . $error
+            );
+        }
+
+        if ($httpCode < 200 || $httpCode >= 300) {
+            throw new \RuntimeException(
+                "Erro na API Pluggy: HTTP $httpCode - Erro: " . $error
+            );
+        }
+
+        return $this->Response(true, null, $response, $httpCode);
     }
 }

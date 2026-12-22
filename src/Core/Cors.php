@@ -7,7 +7,7 @@ class Cors
     public static function handle(): void
     {
         $origins = $_ENV['CORS_ALLOWED_ORIGINS']
-            ?? 'http://localhost:3000, http://localhost:5500';
+            ?? 'http://localhost:3000';
         $allowedOrigins = array_filter(array_map('trim', explode(',', $origins)));
 
         $origin = $_SERVER['HTTP_ORIGIN'] ?? '';

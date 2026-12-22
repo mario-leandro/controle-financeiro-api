@@ -1,5 +1,7 @@
 <?php
 
+date_default_timezone_set('America/Fortaleza');
+
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use Dotenv\Dotenv;
@@ -8,7 +10,6 @@ $dotenv = Dotenv::createImmutable(dirname(__DIR__));
 $dotenv->load();
 
 use Src\Core\Router;
-use Src\Core\Cors;
 use Src\Controllers\AuthController;
 use Src\Services\AuthService;
 use Src\Core\Database;
@@ -24,6 +25,7 @@ use Src\Repositories\CategoryRepository;
 use Src\Repositories\TransactionRepository;
 use Src\Services\FinanceService;
 use Src\Services\TransactionService;
+use Src\Core\Cors;
 
 Cors::handle();
 
