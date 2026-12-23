@@ -9,12 +9,12 @@ class PluggyClient
 {
     private ?string $apiKey = null;
     private int $expiresAt = 0;
+    private Helper $helper;
 
     public function __construct(
         private string $baseUrl,
         private string $clientId,
         private string $clientSecret,
-        private Helper $helper,
     ) {}
 
     public function Authenticate(): string

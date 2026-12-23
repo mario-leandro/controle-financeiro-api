@@ -9,7 +9,7 @@ class Helper
         return json_decode(file_get_contents('php://input'), true) ?? [];
     }
 
-    public function Response(bool $success, ?string $message = null, $data = null, int $statusCode = 200): Array
+    public function Response(bool $success, ?string $message = null, $data = null, int $statusCode = 200): void
     {
         http_response_code($statusCode);
         $response = [
@@ -24,10 +24,10 @@ class Helper
             $response["data"] = $data;
         }
 
-        return $response;
+        echo json_encode($response);
     }
 
-    public function SendRequest($url, $method = 'GET', $headers = [], $body = null): Array
+    public function SendRequest($url, $method = 'GET', $headers = [], $body = null): void
     {
         $curl = curl_init();
         curl_setopt_array($curl, [
@@ -62,6 +62,6 @@ class Helper
             );
         }
 
-        return $this->Response(true, null, $response, $httpCode);
+        $this->Response(true, null, $response, $httpCode);
     }
 }
