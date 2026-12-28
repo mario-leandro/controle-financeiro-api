@@ -64,4 +64,10 @@ class Helper
 
         $this->Response(true, null, $response, $httpCode);
     }
+
+    public function LogMsg(string $message, string $type = 'geral'): void
+    {
+        $logs_path = __DIR__ . '/../../storage/logs/';
+        file_put_contents($logs_path . 'log_' . date('Y-m-d') . '_' . $type . '.txt', date('Y-m-d H:i:s') . ' - ' . $message . PHP_EOL, FILE_APPEND);
+    }
 }
